@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WareSpace - Warehouse Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="boxes"></i></div>
+      <div>
+        <strong>WareSpace</strong>
+        <small>WAREHOUSE SYSTEM</small>
+      </div>
+    </div>
+
+    <div class="side-label">MENU UTAMA</div>
+
+    <nav class="nav">
+      <button class="nav-link active" data-page="dashboard">
+        <i data-lucide="layout-dashboard"></i> Dashboard
+      </button>
+      <button class="nav-link" data-page="warehouse">
+        <i data-lucide="warehouse"></i> Peta Gudang
+      </button>
+      <button class="nav-link" data-page="inventory">
+        <i data-lucide="package"></i> Persediaan
+      </button>
+      <button class="nav-link" data-page="activity">
+        <i data-lucide="history"></i> Riwayat Aktivitas
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <i data-lucide="shield-check"></i>
+        <b>Data tersimpan lokal</b>
+        <p>Perubahan data disimpan otomatis di browser.</p>
+        <span class="online-dot"></span> Sistem aktif
+      </div>
+
+      <div class="user-profile">
+        <div class="avatar">AD</div>
+        <div>
+          <b>Administrator</b>
+          <small>Warehouse Admin</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="menuToggle">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="breadcrumb">
+        Workspace / <b id="pageCrumb">Dashboard</b>
+      </div>
+      <div class="top-actions">
+        <span id="todayLabel"></span>
+        <div class="avatar small">AD</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">OVERVIEW</div>
+          <h1>Dashboard Gudang</h1>
+          <p>Pantau kondisi penyimpanan dan pergerakan stok.</p>
+        </div>
+        <button class="primary-btn" id="quickAdd">
+          <i data-lucide="plus"></i> Tambah Stok
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span>Total Blok</span>
+          <strong id="statBlocks">48</strong>
+          <small>4 blok utama × 12 subblok</small>
+        </article>
+        <article class="stat-card">
+          <span>Jenis Barang</span>
+          <strong id="statTypes">0</strong>
+          <small>SKU terdaftar</small>
+        </article>
+        <article class="stat-card">
+          <span>Total Stok</span>
+          <strong id="statStock">0</strong>
+          <small>Unit tersimpan</small>
+        </article>
+        <article class="stat-card">
+          <span>Blok Terisi</span>
+          <strong id="statFilled">0</strong>
+          <small id="emptySummary">0 blok kosong</small>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel">
+          <h2>Ringkasan Kapasitas</h2>
+          <p>Distribusi penggunaan ruang gudang</p>
+          <div class="capacity-content">
+            <div class="donut" id="donut">
+              <div>
+                <strong id="donutPercent">0%</strong>
+                <small>Terpakai</small>
+              </div>
+            </div>
+            <div class="legend-list">
+              <div>🟢 Terisi normal <b id="legendNormal">0</b></div>
+              <div>🟡 Hampir penuh <b id="legendNear">0</b></div>
+              <div>🔴 Penuh <b id="legendFull">0</b></div>
+              <div>⚪ Kosong <b id="legendEmpty">0</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Aktivitas Terbaru</h2>
+          <p>Aktivitas stok terakhir</p>
+          <div id="dashboardActivity" class="activity-list"></div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <h2>Preview Peta Gudang</h2>
+        <p>Pilih blok untuk melihat detail penyimpanan.</p>
+        <div id="miniMap" class="mini-map"></div>
+      </article>
+    </section>
+
+    <!-- PETA GUDANG -->
+    <section class="page" id="page-warehouse">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">WAREHOUSE LAYOUT</div>
+          <h1>Peta Gudang</h1>
+          <p>Pilih blok untuk melihat detail stok barang.</p>
+        </div>
+        <button class="primary-btn" id="mapAdd">
+          <i data-lucide="plus"></i> Tambah Barang
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="map-toolbar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input id="mapSearch" placeholder="Cari nama barang, SKU, blok, area...">
+          </div>
+
+          <div class="filter-group">
+            <select id="areaFilter">
+              <option value="all">Semua Area</option>
+              <option value="A">Blok Utama A</option>
+              <option value="B">Blok Utama B</option>
+              <option value="C">Blok Utama C</option>
+              <option value="D">Blok Utama D</option>
+            </select>
+
+            <select id="statusFilter">
+              <option value="all">Semua Status</option>
+              <option value="normal">Terisi normal</option>
+              <option value="near">Hampir penuh</option>
+              <option value="full">Penuh</option>
+              <option value="empty">Kosong</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-legend">
+          <span>🟢 Terisi</span>
+          <span>🟡 Hampir penuh</span>
+          <span>🔴 Penuh</span>
+          <span>⚪ Kosong</span>
+        </div>
+
+        <div id="warehouseMap" class="warehouse-map"></div>
+      </div>
+
+      <div class="panel selected-summary" id="selectedSummary">
+        <div class="empty-selection">
+          <i data-lucide="mouse-pointer-click"></i>
+          <div>
+            <b>Belum ada blok dipilih</b>
+            <p>Klik salah satu blok untuk melihat detail lokasi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSEDIAAN -->
+    <section class="page" id="page-inventory">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">STOCK CONTROL</div>
+          <h1>Persediaan Barang</h1>
+          <p>Kelola seluruh barang di gudang.</p>
+        </div>
+        <button class="primary-btn" id="inventoryAdd">
+          <i data-lucide="plus"></i> Tambah Barang
+        </button>
+      </div>
+
+      <div class="panel inventory-panel">
+        <div class="table-toolbar">
+          <input id="inventorySearch" placeholder="Cari nama barang atau SKU...">
+          <span id="inventoryCount"></span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>BARANG</th>
+                <th>SKU</th>
+                <th>KATEGORI</th>
+                <th>LOKASI</th>
+                <th>STOK</th>
+                <th>TANGGAL MASUK</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="page" id="page-activity">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">AUDIT TRAIL</div>
+          <h1>Riwayat Aktivitas</h1>
+          <p>Catatan pergerakan dan perubahan stok.</p>
+        </div>
+        <button class="outline-btn" id="exportActivity">
+          <i data-lucide="download"></i> Ekspor CSV
+        </button>
+      </div>
+
+      <div class="panel inventory-panel">
+        <input id="activitySearch" placeholder="Cari aktivitas...">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>AKTIVITAS</th>
+                <th>BARANG</th>
+                <th>JUMLAH</th>
+                <th>LOKASI</th>
+                <th>WAKTU</th>
+              </tr>
+            </thead>
+            <tbody id="activityBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 WareSpace · Warehouse Management System</footer>
+  </main>
+</div>
+
+<!-- MODAL TAMBAH / EDIT -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Tambah Barang</h2>
+      <button class="icon-btn" id="modalClose">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <form id="stockForm">
+      <input type="hidden" id="itemId">
+
+      <div class="form-grid">
+        <label>Nama Barang
+          <input id="itemName" required>
+        </label>
+
+        <label>Kode SKU
+          <input id="itemSku" required>
+        </label>
+
+        <label>Kategori
+          <select id="itemCategory">
+            <option>ATK</option>
+            <option>Elektronik</option>
+            <option>Perlengkapan</option>
+            <option>Bahan Baku</option>
+            <option>Lainnya</option>
+          </select>
+        </label>
+
+        <label>Lokasi Blok
+          <select id="itemBlock" required></select>
+        </label>
+
+        <label>Jumlah Stok
+          <input id="itemQty" type="number" min="1" required>
+        </label>
+
+        <label>Satuan
+          <select id="itemUnit">
+            <option>unit</option>
+            <option>pcs</option>
+            <option>box</option>
+            <option>karton</option>
+            <option>pack</option>
+            <option>roll</option>
+            <option>kg</option>
+            <option>ream</option>
+            <option>botol</option>
+          </select>
+        </label>
+
+        <label>Tanggal Masuk
+          <input id="itemDate" type="date">
+        </label>
+
+        <label class="full">Keterangan
+          <textarea id="itemNote"></textarea>
+        </label>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="outline-btn" id="cancelModal">Batal</button>
+        <button type="submit" class="primary-btn">Simpan Barang</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span></span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
